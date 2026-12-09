@@ -12,19 +12,22 @@ const LINE =
   "refactor: touched 214 files, changed zero lines, called it small";
 
 const OUT = "/output/entry.txt";
+const MAX_LENGTH = 140;
 
-function main(): void {
-  const line = LINE.trim();
-
-  if (line.length < 1 || line.length > 140) {
-    throw new Error(`entry line must be 1..140 characters, got ${line.length}`);
+function buildPayload(line: string): string {
+  const trimmed = line.trim();
+  if (trimmed.length < 1 || trimmed.length > MAX_LENGTH) {
+    throw new Error(`entry line must be 1..${MAX_LENGTH} characters, got ${trimmed.length}`);
   }
-  if (/[\r\n]/.test(line)) {
+  if (/[\r\n]/.test(trimmed)) {
     throw new Error("entry line must be a single line");
   }
+  return trimmed + "\n";
+}
 
+function main(): void {
+  const payload = buildPayload(LINE);
   mkdirSync("/output", { recursive: true });
-  const payload = line + "\n";
   writeFileSync(OUT, payload, "utf8");
   chmodSync(OUT, 0o644);
 
@@ -34,7 +37,7 @@ function main(): void {
   }
 
   const digest = createHash("sha256").update(payload, "utf8").digest("hex");
-  process.stderr.write(`entry.txt: ${line.length} characters, sha256 ${digest}\n`);
+  process.stderr.write(`entry.txt: ${payload.trim().length} characters, sha256 ${digest}\n`);
 }
 
 main();
